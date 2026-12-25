@@ -41,7 +41,8 @@ objectDetector-Yolo/
 ├── src/objectdetector_yolo/
 │   ├── yolo_inference.py   the 3 detection passes → outputs/detections.json
 │   └── render_video.py     draws detections.json onto the video → outputs/merged_output.mp4
-└── training/               how tennis_ball.pt was made
+└── training/               how the fine-tuned models were made (Google Colab)
+    ├── colab_finetune_models.ipynb    trains both tennis_ball.pt and tennis_court_pose.pt
     ├── tennis_ball_detector_training.ipynb
     └── tennis-ball-detection-6/   Roboflow dataset (428 train / 100 valid / 50 test images)
 ```
@@ -58,9 +59,13 @@ To analyse your own match, replace `assets/input_video.mp4` with your
 video (keep the same filename) and re-run the two commands. Paths in the
 scripts are anchored to the project root, so they work from any folder.
 
-## Training the ball detector
+## Training the models
 
-`training/tennis_ball_detector_training.ipynb` downloads the
+Both fine-tuned models were trained in Google Colab —
+`training/colab_finetune_models.ipynb` has the full code for the ball
+detector and the court pose model, with the same hyperparameters saved
+in the checkpoints. `training/tennis_ball_detector_training.ipynb`
+covers just the ball detector: it downloads the
 [Roboflow tennis-ball-detection](https://roboflow.com) dataset and
 fine-tunes `yolo26m.pt` on it for up to 100 epochs. Set your
 `ROBOFLOW_API_KEY` environment variable first — never paste the key
