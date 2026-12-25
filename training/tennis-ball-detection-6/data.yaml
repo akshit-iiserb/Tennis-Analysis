@@ -1,6 +1,7 @@
-train: ../train/images
-val: ../valid/images
-test: ../test/images
+# Paths are relative to this file, so training works from any directory.
+train: train/images
+val: valid/images
+test: test/images
 
 nc: 1
 names: ['tennis ball']
@@ -10,4 +11,4 @@ roboflow:
   project: tennis-ball-detection
   version: 6
   license: CC BY 4.0
-  url: https://universe.roboflow.com/viren-dhanwani/tennis-ball-detection/dataset/6
+  url: https://roboflow.com
