@@ -1,0 +1,73 @@
+# Object Detector — YOLO Tennis Analysis
+
+A small computer-vision project that watches a tennis match video and
+finds three things in it: the **players**, the **ball**, and the
+**court lines** (as keypoints). It saves every detection per frame to a
+JSON file, then draws them onto the video so you can watch the annotated
+result.
+
+![Sample frame from the input video](assets/sample_frame.png)
+
+## How it works
+
+Inference runs as three separate passes over the video — one model at a
+time, so memory stays manageable on a laptop:
+
+| Pass | What it finds | Model | Notes |
+| --- | --- | --- | --- |
+| 1 | Players | `models/yolo26n.pt` (stock YOLO, class 0) | The small "nano" model, ~3× faster on CPU |
+| 2 | Tennis ball | `models/tennis_ball.pt` (fine-tuned) | Trained on the dataset in `training/` |
+| 3 | Court keypoints | `models/tennis_court_pose.pt` (pose model) | Sampled every 30 frames — the court doesn't move |
+
+All results land in `outputs/detections.json`, keyed by frame number
+(`people`, `ball`, `court`). The second script reads that file and
+renders `outputs/merged_output.mp4`: blue boxes around players, a yellow
+box around the ball, and numbered red dots on the court keypoints.
+
+## Project layout
+
+```
+objectDetector-Yolo/
+├── assets/                 sample video + frame used for testing
+│   ├── input_video.mp4
+│   └── sample_frame.png
+├── models/                 YOLO weights (see table above)
+│   ├── tennis_ball.pt          fine-tuned ball detector (used)
+│   ├── tennis_ball_last.pt     final-epoch checkpoint of the same run
+│   ├── tennis_court_pose.pt    court keypoint model
+│   ├── yolo26n.pt              stock nano model (players)
+│   └── yolo26m.pt              stock base model the ball detector was fine-tuned from
+├── outputs/                generated: detections.json + merged_output.mp4
+├── src/objectdetector_yolo/
+│   ├── yolo_inference.py   the 3 detection passes → outputs/detections.json
+│   └── render_video.py     draws detections.json onto the video → outputs/merged_output.mp4
+└── training/               how tennis_ball.pt was made
+    ├── tennis_ball_detector_training.ipynb
+    └── tennis-ball-detection-6/   Roboflow dataset (428 train / 100 valid / 50 test images)
+```
+
+## Run it
+
+```bash
+uv sync                                      # create .venv and install ultralytics
+uv run python -m objectdetector_yolo.yolo_inference   # 3 passes → outputs/detections.json
+uv run python -m objectdetector_yolo.render_video     # → outputs/merged_output.mp4
+```
+
+To analyse your own match, replace `assets/input_video.mp4` with your
+video (keep the same filename) and re-run the two commands. Paths in the
+scripts are anchored to the project root, so they work from any folder.
+
+## Training the ball detector
+
+`training/tennis_ball_detector_training.ipynb` downloads the
+[Roboflow tennis-ball-detection](https://roboflow.com) dataset and
+fine-tunes `yolo26m.pt` on it for up to 100 epochs. Set your
+`ROBOFLOW_API_KEY` environment variable first — never paste the key
+into the notebook. The resulting `best.pt` is what ships here as
+`models/tennis_ball.pt`.
+
+## Tech
+
+Python 3.11+ · [Ultralytics YOLO](https://docs.ultralytics.com) ·
+OpenCV (video I/O and drawing) · PyTorch (via Ultralytics)
