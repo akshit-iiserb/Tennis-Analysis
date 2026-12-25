@@ -1,7 +1,7 @@
 [project]
 name = "objectdetector-yolo"
 version = "0.1.0"
-description = "Add your description here"
+description = "Tennis video analysis with YOLO: detects players, the ball, and court keypoints, then renders an annotated video"
 readme = "README.md"
 authors = [
     { name = "akshit", email = "akshit25@iiserb.ac.in" }
