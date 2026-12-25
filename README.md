@@ -72,6 +72,16 @@ fine-tunes `yolo26m.pt` on it for up to 100 epochs. Set your
 into the notebook. The resulting `best.pt` is what ships here as
 `models/tennis_ball.pt`.
 
+The court keypoints model (`models/tennis_court_pose.pt`) was trained on
+[`tennis_court_det_dataset.zip`](https://drive.google.com/file/d/1lhAaeQCmk2y440PmagA0KmIVBIysVMwu/view)
+(Google Drive). That raw dataset was not in YOLO format, so it was
+converted (AI-assisted conversion) into YOLO pose format — train/val
+splits, one label file per image with the 14 court keypoints, and a
+`data.yaml` (`kpt_shape: [14, 3]`) — and that converted dataset is what
+trained the model. Neither the raw zip nor the converted copy is in
+this repo; Section 2 of the Colab notebook describes the expected
+converted layout.
+
 ## Tech
 
 Python 3.11+ · [Ultralytics YOLO](https://docs.ultralytics.com) ·
