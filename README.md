@@ -24,6 +24,16 @@ All results land in `outputs/detections.json`, keyed by frame number
 renders `outputs/merged_output.mp4`: blue boxes around players, a yellow
 box around the ball, and numbered red dots on the court keypoints.
 
+**Implementation history:** the three-pass approach above was
+implemented with AI assistance. The author's original implementation
+used OpenCV with a single loop that loaded all three models at once and
+ran them simultaneously on every frame. That was not the right thing to
+do: all three models stayed in memory together, and the court pose
+model re-ran on every frame even though the court never moves. That
+original version is kept in this repo as
+`src/objectdetector_yolo/simultaneous_opencv.py` for reference only —
+the 3-pass pipeline above is the one to actually run.
+
 ## Project layout
 
 ```
@@ -40,7 +50,8 @@ objectDetector-Yolo/
 ├── outputs/                generated: detections.json + merged_output.mp4
 ├── src/objectdetector_yolo/
 │   ├── yolo_inference.py   the 3 detection passes → outputs/detections.json
-│   └── render_video.py     draws detections.json onto the video → outputs/merged_output.mp4
+│   ├── render_video.py     draws detections.json onto the video → outputs/merged_output.mp4
+│   └── simultaneous_opencv.py   original all-models-at-once OpenCV version (reference only)
 └── training/               how the fine-tuned models were made (Google Colab)
     ├── colab_finetune_models.ipynb    trains both tennis_ball.pt and tennis_court_pose.pt
     ├── tennis_ball_detector_training.ipynb
