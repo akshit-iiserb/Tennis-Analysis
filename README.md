@@ -1,7 +1,7 @@
-# objectDetector-Yolo
+# Tennis_Analysis
 
 ```
-objectDetector-Yolo/
+Tennis-Analysis/
 ├── assets/
 │   ├── input_video.mp4
 │   └── input_video2.mp4
